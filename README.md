@@ -1,12 +1,35 @@
-# WCH BLE Analyzer Pro — Linux Driver
+# WCH BLE Analyzer Pro — macOS Port
 
-> WinChipHead forgot to ship a Linux driver.
-> We forgot to ask permission.
+macOS port of the reverse-engineered **Linux** libusb-1.0 driver for the
+**WCH BLE Analyzer Pro** — a $30 USB BLE 5.1 sniffer built around three CH582F
+RISC-V MCUs and a CH334 hub.  Each MCU gets its own advertising channel
+(37 / 38 / 39), so you capture the entire BLE advertising spectrum
+simultaneously.  Output is a standard pcap that Wireshark opens without plugins.
 
-A reverse-engineered libusb-1.0 driver for the **WCH BLE Analyzer Pro** — a $30 USB
-BLE 5.1 sniffer built around three CH582F RISC-V MCUs and a CH334 hub.  Each MCU gets
-its own advertising channel (37 / 38 / 39), so you capture the entire BLE advertising
-spectrum simultaneously.  Output is a standard pcap that Wireshark opens without plugins.
+> Upstream: WinChipHead forgot to ship a Linux driver; someone reverse-engineered
+> one because they forgot to ask permission.  This repository takes that driver
+> and makes it build and run on macOS, without changing the protocol handling.
+
+The port is **build-level only** — no USB stack rewrite, no kext, no root.
+The Linux path keeps working unchanged from the same sources.  What changed and
+why is documented in [`PORTING.md`](PORTING.md); the reverse-engineering notes
+from upstream are in [`RE_PROCESS.md`](RE_PROCESS.md).
+
+---
+
+## What this port changes
+
+| Area | Upstream (Linux) | Here |
+|---|---|---|
+| libusb header | `<libusb-1.0/libusb.h>` | `<libusb.h>` via `__has_include`, old path as fallback |
+| kernel driver detach | `libusb_set_auto_detach_kernel_driver()` | wrapped in `#ifdef __linux__` (no such concept on macOS) |
+| build output | `./wch_capture` in the source dir | `build/wch_capture` |
+| `make install` | GNU `install -Dm755` + udev rule | `install -d` + `install -m`; udev rule on Linux only |
+| device-not-found hint | "check udev rules" | on macOS: cable / hub power / device busy |
+| line endings | CRLF | LF |
+
+Everything else — command protocol, frame decoding, PDU reconstruction, PCAP
+writer, CLI options — is untouched.
 
 ---
 
@@ -23,8 +46,8 @@ spectrum simultaneously.  Output is a standard pcap that Wireshark opens without
 └─────────────────────────────────────┘
 ```
 
-The device shows up as three independent USB devices through the hub.  The Windows app
-knows this.  Now Linux does too.
+The device shows up as three independent USB devices through the hub.  The
+Windows app knows this.  Now macOS and Linux do too.
 
 ---
 
@@ -47,7 +70,7 @@ brew install libusb pkg-config      # needs macOS 10.12+ (clock_gettime)
 ## Build & install
 
 ```bash
-make                       # same command on Linux and macOS
+make                       # same command on Linux and macOS → build/wch_capture
 sudo make install          # Linux: binary + udev rule; macOS: binary only
 sudo udevadm control --reload-rules && sudo udevadm trigger   # Linux only
 ```
@@ -64,22 +87,28 @@ refuses to execute it.
 
 ## Usage
 
-```bash
-# Capture to file and watch live
-sudo ./wch_capture -v -w capture.pcap
+macOS — no `sudo`:
 
+```bash
+./build/wch_capture -v -w capture.pcap
+```
+
+Linux — `sudo` only until the udev rule is installed:
+
+```bash
+sudo ./build/wch_capture -v -w capture.pcap
+```
+
+```bash
 # Open in Wireshark
 wireshark capture.pcap
 
 # Pin all MCUs to channel 37 (why though)
-sudo ./wch_capture -w capture.pcap -c 37
+./build/wch_capture -w capture.pcap -c 37
 
 # 2M PHY
-sudo ./wch_capture -w capture.pcap -p 2
+./build/wch_capture -w capture.pcap -p 2
 ```
-
-After installing the udev rule you can drop `sudo` on Linux.  On macOS `sudo`
-was never required – drop it from every command above.
 
 ```
 Options:
@@ -119,8 +148,6 @@ CRC-24 that could be mistaken for a real capture, we write `00 00 00` and set th
 `CHECKSUM_INSPECTED | CHECKSUM_VALID` PHDR flags so Wireshark still decodes everything
 correctly.
 
-Full reverse engineering notes: [`RE_PROCESS.md`](RE_PROCESS.md).
-
 ---
 
 ## Status
@@ -128,6 +155,10 @@ Full reverse engineering notes: [`RE_PROCESS.md`](RE_PROCESS.md).
 **Working.** All three MCUs capture simultaneously on ch37/38/39.
 Wireshark decodes ADV_IND, ADV_NONCONN_IND, ADV_SCAN_IND, SCAN_REQ, SCAN_RSP,
 CONNECT_IND, OUI lookups, the works.
+
+On macOS the build is verified with Xcode Command Line Tools + Homebrew libusb;
+see [`PORTING.md`](PORTING.md) for the tested steps and the remaining
+platform differences (device enumeration order, no hot-plug).
 
 Some `[Malformed Packet]` warnings appear for BLE 5.0 devices sending >37-byte payloads
 in legacy PDU types — the data is correct, Wireshark is just strict about the BLE 4.x
@@ -137,4 +168,12 @@ length limit.
 
 ## License
 
-Do whatever you want, i am happy if anyone get any use for it.
+See [`LICENSE`](LICENSE).
+
+Short version, inherited verbatim from the upstream Linux driver by Xecaz (2026):
+
+> Do whatever you want, i am happy if anyone get any use for it.
+
+The macOS port changes in this tree are released under the same terms.  No
+warranty of any kind; use at your own risk.  libusb-1.0 is dynamically linked
+from your system, not bundled.

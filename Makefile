@@ -37,9 +37,10 @@ endif
 
 ALL_CFLAGS := $(CFLAGS) $(LIBUSB_CFLAGS)
 
-TARGET  := wch_capture
-SRCS    := wch_ble_analyzer.c wch_capture.c
-OBJS    := $(SRCS:.c=.o)
+BUILD_DIR := build
+TARGET    := $(BUILD_DIR)/wch_capture
+SRCS      := wch_ble_analyzer.c wch_capture.c
+OBJS      := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 
 .PHONY: all clean install uninstall
 
@@ -48,31 +49,34 @@ all: $(TARGET)
 $(TARGET): $(OBJS)
 	$(CC) $(ALL_CFLAGS) -o $@ $^ $(LIBUSB_LIBS)
 
-%.o: %.c wch_ble_analyzer.h
+$(BUILD_DIR)/%.o: %.c wch_ble_analyzer.h | $(BUILD_DIR)
 	$(CC) $(ALL_CFLAGS) -c -o $@ $<
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
 
 ifeq ($(UNAME_S),Darwin)
 # macOS: no udev and no root needed – IOUSBFamily hands unclaimed vendor
 # interfaces straight to user space, so installing the binary is enough.
 install: $(TARGET)
 	install -d $(DESTDIR)$(PREFIX)/bin
-	install -m 755 $(TARGET) $(DESTDIR)$(PREFIX)/bin/$(TARGET)
-	@echo "Installed $(PREFIX)/bin/$(TARGET) – no udev rule needed on macOS"
+	install -m 755 $(TARGET) $(DESTDIR)$(PREFIX)/bin/wch_capture
+	@echo "Installed $(PREFIX)/bin/wch_capture – no udev rule needed on macOS"
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(TARGET)
+	rm -f $(DESTDIR)$(PREFIX)/bin/wch_capture
 else
 install: $(TARGET)
 	install -d $(DESTDIR)$(PREFIX)/bin
-	install -m 755 $(TARGET) $(DESTDIR)$(PREFIX)/bin/$(TARGET)
+	install -m 755 $(TARGET) $(DESTDIR)$(PREFIX)/bin/wch_capture
 	install -d $(DESTDIR)/etc/udev/rules.d
 	install -m 644 99-wch-ble-analyzer.rules $(DESTDIR)/etc/udev/rules.d/99-wch-ble-analyzer.rules
 	@echo "Run: sudo udevadm control --reload-rules && sudo udevadm trigger"
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(TARGET)
+	rm -f $(DESTDIR)$(PREFIX)/bin/wch_capture
 	rm -f $(DESTDIR)/etc/udev/rules.d/99-wch-ble-analyzer.rules
 endif
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -rf $(BUILD_DIR)

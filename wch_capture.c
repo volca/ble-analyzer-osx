@@ -433,9 +433,18 @@ int main(int argc, char *argv[])
     int ndev = wch_find_devices(ctx, devs);
     if (ndev <= 0) {
         fprintf(stderr, "No WCH BLE Analyzer MCUs found "
-                "(VID 0x%04X / PID 0x%04X).\n"
-                "Check USB connection and udev rules.\n",
-                WCH_VID, WCH_PID_BLE_MCU);
+                "(VID 0x%04X / PID 0x%04X).\n", WCH_VID, WCH_PID_BLE_MCU);
+#ifdef __APPLE__
+        /* No udev on macOS: a missing device is a cabling/power problem, and
+         * there is no permission daemon to fix. */
+        fprintf(stderr,
+                "Check that the analyzer is plugged in with a data cable and "
+                "that the hub has power.\n"
+                "If it is plugged in, make sure no other process has the "
+                "device open.\n");
+#else
+        fprintf(stderr, "Check USB connection and udev rules.\n");
+#endif
         wch_exit(ctx);
         return 1;
     }

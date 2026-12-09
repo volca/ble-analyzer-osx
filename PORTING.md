@@ -38,7 +38,7 @@ Apple 的 `<time.h>` 靠 `__DARWIN_C_LEVEL >= _POSIX_C_SOURCE` 才暴露 `clock_
 
 ```bash
 make
-./wch_capture -v                # 不带 -w 也能跑，-v 会把包打到 stdout
+./build/wch_capture -v          # 不带 -w 也能跑，-v 会把包打到 stdout
 ```
 
 期望输出：
@@ -59,6 +59,8 @@ system_profiler SPUSBDataType | grep -B2 -A8 '1a86'
 
 应该看到 3 个 `Product ID: 0x8009` 挂在 `0x8091` 的 CH334 hub 下面。
 如果 `Found 0`，先确认线是数据线、hub 已供电，再确认没有别的进程占着接口。
+没插设备时报 `Found 0` 是正常的；此时 macOS 版本打印的是「检查线缆/供电/占用」，
+不会像 Linux 那样提示 udev——macOS 上根本没有 udev。
 
 ## 4. macOS 上仍然存在的差异 / 风险
 
