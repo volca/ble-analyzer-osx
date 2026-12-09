@@ -171,8 +171,7 @@ length limit.
 
 See [`LICENSE`](LICENSE).
 
-Short version, inherited verbatim from the upstream Linux driver by Xecaz (2026),
-[xecaz/BLE-Analyzer-pro-linux-capture](https://github.com/xecaz/BLE-Analyzer-pro-linux-capture):
+Short version, inherited verbatim from the upstream Linux driver by Xecaz (2026)
 
 > Do whatever you want, i am happy if anyone get any use for it.
 
