@@ -4,8 +4,9 @@ WCH BLE Analyzer Pro - macOS port
 This tree is a port to macOS of the reverse-engineered Linux driver for the
 WCH BLE Analyzer Pro (3x CH582F + CH334 USB hub).
 
-Original Linux driver: Xecaz (2026).  Its license statement is reproduced
-below, verbatim:
+Original Linux driver: Xecaz (2026).
+
+Its license statement is reproduced below, verbatim:
 
     Do whatever you want, i am happy if anyone get any use for it.
 

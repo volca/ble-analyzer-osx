@@ -6,9 +6,10 @@ RISC-V MCUs and a CH334 hub.  Each MCU gets its own advertising channel
 (37 / 38 / 39), so you capture the entire BLE advertising spectrum
 simultaneously.  Output is a standard pcap that Wireshark opens without plugins.
 
-> Upstream: WinChipHead forgot to ship a Linux driver; someone reverse-engineered
-> one because they forgot to ask permission.  This repository takes that driver
-> and makes it build and run on macOS, without changing the protocol handling.
+> Upstream: [xecaz/BLE-Analyzer-pro-linux-capture](https://github.com/xecaz/BLE-Analyzer-pro-linux-capture)
+> — WinChipHead forgot to ship a Linux driver; someone reverse-engineered one
+> because they forgot to ask permission.  This repository takes that driver and
+> makes it build and run on macOS, without changing the protocol handling.
 
 The port is **build-level only** — no USB stack rewrite, no kext, no root.
 The Linux path keeps working unchanged from the same sources.  What changed and
@@ -170,7 +171,8 @@ length limit.
 
 See [`LICENSE`](LICENSE).
 
-Short version, inherited verbatim from the upstream Linux driver by Xecaz (2026):
+Short version, inherited verbatim from the upstream Linux driver by Xecaz (2026),
+[xecaz/BLE-Analyzer-pro-linux-capture](https://github.com/xecaz/BLE-Analyzer-pro-linux-capture):
 
 > Do whatever you want, i am happy if anyone get any use for it.
 
